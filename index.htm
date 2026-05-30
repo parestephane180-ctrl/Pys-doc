@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PYS-DOC - Numérisation Universitaire</title>
+    <style>
+        /* ==========================================================================
+           STYLE CSS (Design Épuré & Mobile-First)
+           ========================================================================== */
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --success-color: #16a34a;
+            --danger-color: #dc2626;
+            --background-color: #0f172a;
+            --card-color: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--card-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .type-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .type-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .type-option input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .type-label {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background-color: #334155;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .type-option input:checked + .type-label {
+            background-color: rgba(37, 99, 235, 0.2);
+            border-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .upload-zone {
+            display: block;
+            border: 2px dashed #475569;
+            border-radius: 12px;
+            padding: 30px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary-color);
+        }
+
+        .upload-zone svg {
+            width: 40px;
+            height: 40px;
+            fill: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .upload-zone p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .facturation-box {
+            background-color: #334155;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .facturation-box .price {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--success-color);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-primary:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+        }
+
+        .status-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: none;
+            background-color: #1e293b;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .result-zone {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-zone textarea {
+            width: 100%;
+            height: 180px;
+            background-color: #0f172a;
+            color: #10b981;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            resize: none;
+            margin-bottom: 15px;
+        }
+
+        .payment-zone {
+            background-color: rgba(22, 163, 74, 0.1);
+            border: 1px solid var(--success-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .payment-zone h3 {
+            font-size: 14px;
+            color: var(--success-color);
+            margin-bottom: 8px;
+        }
+
+        .payment-zone p {
+            font-size: 12px;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+        }
+
+        .payment-zone input {
+            width: 100%;
+            padding: 10px;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: white;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>PYS-DOC</h1>
+            <p>La dactylographie universitaire instantanée</p>
+        </header>
+
+        <div class="form-group">
+            <p class="section-title">Type de document</p>
+            <div class="type-selector">
+                <div class="type-option">
+                    <input type="radio" id="type-manuscrit" name="doc-type" value="manuscrit" checked>
+                    <label for="type-manuscrit" class="type-label">Cahier Manuscrit</label>
+                </div>
+                <div class="type-option">
+                    <input type="radio" id="type-imprime" name="doc-type" value="imprime" >
+                    <label for="type-imprime" class="type-label">Livre / Polycopié</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <p class="section-title">Capture des pages</p>
+            <label for="file-input" class="upload-zone" id="drop-area">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m8 3a5 5 0 0 0-5 5 5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 2a3 3 0 0 1 3 3a3 3 0 0 1-3 3a3 3 0 0 1-3-3a3 3 0 0 1 3-3Z"/>
+                </svg>
+                <p id="upload-text">Clique pour filmer ou ajouter des pages</p>
+                <p style="font-size: 11px; color: var(--primary-color); margin-top: 4px;" id="file-counter">0 page sélectionnée</p>
+            </label>
+            <input type="file" id="file-input" accept="image/*" multiple>
+        </div>
+
+        <div class="facturation-box">
+            <div>
+                <p style="font-size: 12px; color: var(--text-muted);">Tarif estimé (300F / page)</p>
+                <p id="page-breakdown">0 page x 300 FCFA</p>
+            </div>
+            <div class="price" id="total-price">0 FCFA</div>
+        </div>
+
+        <button class="btn-primary" id="btn-process" disabled>Lancer la dactylographie automatique</button>
+
+        <div class="status-box" id="status-console">Initialisation...</div>
+
+        <div class="result-zone" id="result-area">
+            <p class="section-title">Texte Extrait & Structuré</p>
+            <textarea id="output-text" readonly></textarea>
+            
+            <div class="payment-zone" id="payment-area">
+                <h3>💰 Régler la commande pour finaliser</h3>
+                <p>Fais un transfert de <strong id="pay-amount">0 FCFA</strong> vers le numéro MTN/Orange de l'agence, puis colle la référence du SMS reçu ci-dessous.</p>
+                <input type="text" id="sms-reference" placeholder="Ex: MP260530.0614.A00123">
+                <button class="btn-primary" style="margin-top: 10px; background-color: var(--success-color);" id="btn-confirm-pay">Valider le reçu de paiement</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const HF_TOKEN = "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"; 
+        const PRIX_PAR_PAGE = 300;
+
+        const MODELES = {
+            imprime: "https://api-inference.huggingface.co/models/naver-clova-ix/donut-base",
+            manuscrit: "https://api-inference.huggingface.co/models/microsoft/trocr-base-handwritten",
+            correcteurPrincipal: "https://api-inference.huggingface.co/models/Pys237/pys-expert-amon-v1-final",
+            correcteurSecours: "https://api-inference.huggingface.co/models/Qwen/Qwen2.5-0.5B-Instruct"
+        };
+
+        const fileInput = document.getElementById('file-input');
+        const fileCounter = document.getElementById('file-counter');
+        const totalPriceEl = document.getElementById('total-price');
+        const pageBreakdown = document.getElementById('page-breakdown');
+        const btnProcess = document.getElementById('btn-process');
+        const statusConsole = document.getElementById('status-console');
+        const resultArea = document.getElementById('result-area');
+        const outputText = document.getElementById('output-text');
+        const paymentArea = document.getElementById('payment-area');
+        const payAmount = document.getElementById('pay-amount');
+        const uploadText = document.getElementById('upload-text');
+
+        let fichiersSelectionnes = [];
+
+        fileInput.addEventListener('change', (e) => {
+            fichiersSelectionnes = Array.from(e.target.files);
+            const totalPages = fichiersSelectionnes.length;
+
+            if (totalPages > 0) {
+                fileCounter.innerText = `${totalPages} page(s) prête(s)`;
+                uploadText.innerText = "Changer les images sélectionnées";
+                
+                const totalFacture = totalPages * PRIX_PAR_PAGE;
+                pageBreakdown.innerText = `${totalPages} page(s) x ${PRIX_PAR_PAGE}F`;
+                totalPriceEl.innerText = `${totalFacture} FCFA`;
+                payAmount.innerText = `${totalFacture} FCFA`;
+
+                btnProcess.disabled = false;
+            } else {
+                btnProcess.disabled = true;
+            }
+        });
+
+        async function requeteInferenceHF(url, bodyContent, estJson = false) {
+            // Empêcher le crash si l'étudiant teste sur protocole local bloqué par Android
+            if (window.location.protocol === 'file:') {
+                console.warn("Attention : L'exécution via fichier local (file://) bloque souvent les requêtes HTTP sur Android.");
+            }
+
+            const headers = { 
+                "Authorization": `Bearer ${HF_TOKEN}`
+            };
+            
+            if (estJson) {
+                headers["Content-Type"] = "application/json";
+            } else {
+                headers["Content-Type"] = bodyContent.type || "application/octet-stream";
+            }
+
+            try {
+                const reponse = await fetch(url, {
+                    headers: headers,
+                    method: "POST",
+                    body: bodyContent
+                });
+
+                if (reponse.status === 503) {
+                    throw new Error("Démarrage du processeur IA... Réessaye dans 15 secondes.");
+                }
+
+                if (!reponse.ok) {
+                    const textErreur = await reponse.text();
+                    throw new Error(`Code ${reponse.status}: ${textErreur}`);
+                }
+
+                return await reponse.json();
+            } catch (e) {
+                // Relancer l'erreur proprement pour le gestionnaire global
+                throw new Error(e.message || "Erreur réseau ou blocage de sécurité CORS");
+            }
+        }
+
+        btnProcess.addEventListener('click', async () => {
+            const typeDoc = document.querySelector('input[name="doc-type"]:checked').value;
+            const cibleModeleOCR = typeDoc === 'imprime' ? MODELES.imprime : MODELES.manuscrit;
+
+            statusConsole.style.display = 'block';
+            statusConsole.style.borderLeftColor = '#2563eb';
+            btnProcess.disabled = true;
+            let texteGlobalExtrait = "";
+
+            try {
+                // Étape 1 : Analyse Visuelle OCR
+                for (let i = 0; i < fichiersSelectionnes.length; i++) {
+                    statusConsole.innerText = `[Page ${i+1}/${fichiersSelectionnes.length}] Traitement de l'image...`;
+                    
+                    const imageBlob = fichiersSelectionnes[i];
+                    const resOCR = await requeteInferenceHF(cibleModeleOCR, imageBlob, false);
+                    
+                    let textePage = "";
+                    if (Array.isArray(resOCR)) {
+                        textePage = resOCR[0]?.generated_text || resOCR[0]?.text || "";
+                    } else {
+                        textePage = resOCR.generated_text || resOCR.text || "";
+                    }
+                    
+                    texteGlobalExtrait += textePage + "\n";
+                }
+
+                if (!texteGlobalExtrait.trim()) {
+                    throw new Error("L'extraction visuelle n'a retourné aucun texte exploitable.");
+                }
+
+                // Étape 2 : Structuration Textuelle (Avec Fallback automatique si ton modèle AMON saturs)
+                statusConsole.innerText = "Correction linguistique via AMON V1...";
+                
+                const promptCorrection = {
+                    inputs: `<|im_start|>system\nTu es l'assistant de mise au propre de PYS-DOC. Corrige les fautes d'orthographe, remplace les abréviations étudiantes par les mots complets, et structure le texte avec des paragraphes clairs en français.<|im_end|>\n<|im_start|>user\nVoici le texte brut extrait : "${texteGlobalExtrait}"<|im_end|>\n<|im_start|>.assistant\n`,
+                    parameters: { max_new_tokens: 512, temperature: 0.3 }
+                };
+
+                let resLLM;
+                try {
+                    // Tentative sur ton modèle personnel amon
+                    resLLM = await requeteInferenceHF(MODELES.correcteurPrincipal, JSON.stringify(promptCorrection), true);
+                } catch (errPrincipal) {
+                    console.log("Modèle principal saturé ou inaccessible, bascule sur le modèle de secours...", errPrincipal);
+                    statusConsole.innerText = "AMON saturé. Utilisation du processeur de secours...";
+                    // Bascule de sécurité vers le modèle public stable
+                    resLLM = await requeteInferenceHF(MODELES.correcteurSecours, JSON.stringify(promptCorrection), true);
+                }
+                
+                let texteFinalMiseAuPropre = "";
+                if (Array.isArray(resLLM)) {
+                    texteFinalMiseAuPropre = resLLM[0]?.generated_text || texteGlobalExtrait;
+                } else {
+                    texteFinalMiseAuPropre = resLLM.generated_text || texteGlobalExtrait;
+                }
+
+                // Étape 3 : Rendu des résultats
+                statusConsole.innerText = "Traitement terminé avec succès !";
+                statusConsole.style.borderLeftColor = "#16a34a";
+                
+                outputText.value = texteFinalMiseAuPropre;
+                resultArea.style.display = 'block';
+                paymentArea.style.display = 'block';
+
+            } catch (err) {
+                statusConsole.innerText = `[Échec] : ${err.message}. (Conseil : Héberge le fichier sur GitHub Pages pour éviter les restrictions Android)`;
+                statusConsole.style.borderLeftColor = "#dc2626";
+                btnProcess.disabled = false;
+            }
+        });
+
+        document.getElementById('btn-confirm-pay').addEventListener('click', () => {
+            const refInput = document.getElementById('sms-reference').value.trim();
+            if(refInput === "") {
+                alert("Veuillez saisir la référence du transfert reçu par SMS.");
+            } else {
+                alert(`Référence ${refInput} reçue. Traitement de livraison en cours.`);
+            }
+        });
+    </script>
+</body>
+</html>
